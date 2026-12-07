@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Team-CO · 팀 공동 경비 관리</title>
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#1b2733;--mut:#5d6d7e;--line:#d5dde6;--pri:#0a6ed1;--ok:#107e3e;--warn:#c2570c;--err:#bb0000;--okbg:#e6f4ea;--warnbg:#fff1e0;--errbg:#fdeaea;--head:#1d2d3e;--soft:#f5f8fb}
+@media (prefers-color-scheme:dark){:root{--bg:#12181f;--card:#1a232d;--ink:#e6ecf2;--mut:#9aa9b8;--line:#2e3b49;--pri:#5cadff;--ok:#5fd08a;--warn:#ffb067;--err:#ff8b8b;--okbg:#17301f;--warnbg:#3a2a14;--errbg:#3b1b1b;--head:#0d131a;--soft:#202b37}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif}
+header{background:var(--head);color:#fff;padding:16px 20px 0}
+.top{max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+h1{margin:0;font-size:24px;letter-spacing:-.02em}
+h1 small{font-size:13px;font-weight:400;opacity:.75;margin-left:8px}
+nav{display:flex;flex-wrap:wrap;gap:2px;margin-left:auto}
+nav a{color:#c9d6e3;text-decoration:none;padding:10px 12px;font-size:14px;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{color:#fff;border-color:#5cadff;outline:none}
+main{max-width:1180px;margin:0 auto;padding:20px 16px 60px;display:grid;gap:18px}
+section{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px 20px;scroll-margin-top:8px}
+h2{margin:0 0 4px;font-size:18px}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;background:var(--pri);color:#fff;margin-right:8px;vertical-align:2px}
+.tag.pi{background:#6a3fb5}
+.sub{margin:0 0 14px;color:var(--mut);font-size:13.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pri);border-radius:6px;padding:10px 14px}
+.kpi span{display:block;font-size:12.5px;color:var(--mut)}
+.kpi b{font-size:21px;font-variant-numeric:tabular-nums}
+.kpi.k2{border-left-color:var(--warn)}.kpi.k3{border-left-color:var(--ok)}.kpi.k4{border-left-color:#6a3fb5}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.f{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 12px}
+.f .w{grid-column:1/-1}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:5px;padding:8px 10px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+textarea{font:12.5px/1.5 ui-monospace,Consolas,monospace;min-height:150px;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:inherit;font-weight:600;border:1px solid var(--pri);background:var(--pri);color:#fff;border-radius:5px;padding:8px 14px;cursor:pointer}
+button.ghost{background:transparent;color:var(--pri)}
+button.danger{background:transparent;color:var(--err);border-color:var(--err)}
+button.sm{padding:3px 9px;font-size:12.5px}
+button:hover{filter:brightness(1.08)}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:5px;border-left:4px solid;font-size:14px;font-weight:600}
+.msg.show{display:block}
+.msg.err{background:var(--errbg);color:var(--err);border-color:var(--err)}
+.msg.warn{background:var(--warnbg);color:var(--warn);border-color:var(--warn)}
+.msg.ok{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--soft);font-size:12.5px;color:var(--mut);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;background:var(--soft)}
+.empty{color:var(--mut);text-align:center;padding:18px}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.err{background:var(--errbg);color:var(--err)}
+.pill.src{background:var(--soft);color:var(--mut);border:1px solid var(--line)}
+.chart{display:grid;gap:14px;margin-top:16px}
+.row .lbl{display:flex;justify-content:space-between;font-size:13px;margin-bottom:3px}
+.bar{height:16px;border-radius:3px;margin-bottom:3px;min-width:2px;position:relative}
+.bar.plan{background:#9db8d4}
+.bar.act{background:var(--ok)}.bar.act.warn{background:var(--warn)}.bar.act.err{background:var(--err)}
+.legend{display:flex;gap:16px;font-size:12.5px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.big{font-size:30px;font-weight:800;color:var(--pri);font-variant-numeric:tabular-nums}
+.calc{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+code,.raw{font:12px/1.45 ui-monospace,Consolas,monospace;word-break:break-all}
+.map{font-size:13px;background:var(--soft);border:1px dashed var(--line);border-radius:6px;padding:8px 12px;margin-bottom:10px;color:var(--mut)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92vw;padding:12px 18px;border-radius:6px;color:#fff;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3);display:none;z-index:9}
+#toast.err{background:#bb0000}#toast.ok{background:#107e3e}#toast.warn{background:#c2570c}
+@media (max-width:560px){.f{grid-template-columns:1fr}nav{margin-left:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Team-CO<small>팀 프로젝트 공동 경비 관리 · 예산 통제와 영수증 정산</small></h1>
+    <nav aria-label="바로가기">
+      <a href="#sBudget">예산 편성</a><a href="#sExpense">지출 등록</a><a href="#sPlan">계획 대비 실적</a><a href="#sSettle">팀원 정산</a><a href="#sIF">외부 데이터 연동</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="kpis" id="kpis" aria-live="polite"></div>
+
+  <div class="cols">
+    <section id="sBudget">
+      <h2><span class="tag">CO</span>예산 편성</h2>
+      <p class="sub">총예산 안에서 항목별 예산을 배정합니다. 이미 집행한 금액보다 낮게 줄일 수는 없습니다.</p>
+      <div class="f">
+        <div class="w"><label for="pName">프로젝트명</label><input id="pName"></div>
+        <div><label for="pTotal">총예산(원)</label><input id="pTotal" type="number" min="0" step="1000"></div>
+        <div><label for="pMem">팀원 수(명)</label><input id="pMem" type="number" min="1" step="1"></div>
+        <div><label for="b0">회의비/카페(원)</label><input id="b0" type="number" min="0" step="1000"></div>
+        <div><label for="b1">재료비/인쇄비(원)</label><input id="b1" type="number" min="0" step="1000"></div>
+        <div><label for="b2">식비(원)</label><input id="b2" type="number" min="0" step="1000"></div>
+        <div><label for="b3">기타(원)</label><input id="b3" type="number" min="0" step="1000"></div>
+      </div>
+      <div class="btns"><button onclick="saveSettings()">예산 저장</button><button class="danger" onclick="resetAll()">전체 초기화</button></div>
+      <div class="msg" id="setMsg" role="alert"></div>
+      <p class="hint" id="allocHint"></p>
+    </section>
+
+    <section id="sExpense">
+      <h2><span class="tag">CO</span>지출 등록 (예산 가용성 통제)</h2>
+      <p class="sub">등록 시점에 해당 항목의 잔여 예산을 확인하고, 초과하면 승인을 차단합니다.</p>
+      <div class="f">
+        <div><label for="eDate">사용일</label><input id="eDate" type="date"></div>
+        <div><label for="eCat">항목</label><select id="eCat" onchange="updateHint()"></select></div>
+        <div class="w"><label for="eMer">가맹점(사용처)</label><input id="eMer" placeholder="예: 스타벅스 서울캠퍼스점"></div>
+        <div class="w"><label for="eAmt">금액(원)</label><input id="eAmt" type="number" min="1" step="100" placeholder="예: 18500"></div>
+      </div>
+      <p class="hint" id="eHint"></p>
+      <div class="btns"><button onclick="addManual()">지출 등록</button></div>
+      <div class="msg" id="eMsg" role="alert"></div>
+    </section>
+  </div>
+
+  <section id="sPlan">
+    <h2><span class="tag">CO</span>계획 대비 실적 (Plan vs Actual)</h2>
+    <p class="sub">항목별 배정 예산, 실제 지출, 잔여 예산, 집행률을 비교합니다. 집행률 80% 이상은 주황, 100%는 빨강으로 표시됩니다.</p>
+    <div class="tw"><table>
+      <thead><tr><th>항목</th><th class="n">배정 예산</th><th class="n">실제 지출</th><th class="n">잔여 예산</th><th class="n">집행률</th></tr></thead>
+      <tbody id="planBody"></tbody><tfoot id="planFoot"></tfoot>
+    </table></div>
+    <div class="chart" id="chart"></div>
+    <div class="legend"><span><i style="background:#9db8d4"></i>배정 예산</span><span><i style="background:var(--ok)"></i>실제 지출</span></div>
+  </section>
+
+  <div class="cols">
+    <section id="sSettle">
+      <h2><span class="tag">CO</span>팀원 정산 (1/N)</h2>
+      <p class="sub">총 지출액을 팀원 수로 나눠 1인당 부담금을 계산합니다. 원 단위 미만은 올림합니다.</p>
+      <div class="calc" id="settle"></div>
+    </section>
+    <section>
+      <h2>지출 내역</h2>
+      <p class="sub">수기 등록과 외부 연동으로 반영된 지출입니다. 삭제하면 잔여 예산이 즉시 복구됩니다.</p>
+      <div class="tw"><table>
+        <thead><tr><th>사용일</th><th>가맹점</th><th>항목</th><th class="n">금액</th><th>출처</th><th></th></tr></thead>
+        <tbody id="expBody"></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section id="sIF">
+    <h2><span class="tag pi">PI</span>외부 데이터 연동 (I/F)</h2>
+    <p class="sub">모임통장·카드사에서 내려받은 결제 내역(JSON 또는 CSV)을 붙여넣으면 내부 표준 규격으로 변환해 지출에 반영합니다.</p>
+    <div class="map">내부 표준 규격: <b>날짜</b>(YYYY-MM-DD) · <b>가맹점</b> · <b>금액</b>(1원 이상 정수) · <b>카테고리</b>(4개 항목 중 하나).
+      외부 필드명(date·거래일·tran_date, store·가맹점·merchant_name, amount·금액·tran_amt, category·분류·cat 등)은 자동으로 매핑합니다.</div>
+    <label for="ifIn">외부 결제 데이터</label>
+    <textarea id="ifIn" placeholder='JSON 배열 또는 CSV(첫 줄은 헤더)를 붙여넣으세요.'></textarea>
+    <div class="btns">
+      <button onclick="runIF()">연동 실행</button>
+      <button class="ghost" onclick="fillSample('ok')">정상 데이터 샘플 채우기</button>
+      <button class="ghost" onclick="fillSample('err')">오류 포함 데이터 샘플 채우기</button>
+      <button class="ghost" onclick="$('ifIn').value=''">입력 지우기</button>
+    </div>
+    <div class="msg" id="ifMsg" role="status"></div>
+    <h2 style="margin-top:22px">인터페이스 모니터링 로그</h2>
+    <p class="sub">처리한 건마다 시간, 원본 데이터, 상태, 사유를 기록합니다. 최근 200건까지 보관합니다.</p>
+    <div class="tw"><table>
+      <thead><tr><th>처리 시간</th><th>원본 데이터</th><th>상태</th><th>상세 사유</th></tr></thead>
+      <tbody id="logBody"></tbody>
+    </table></div>
+    <div class="btns"><button class="danger sm" onclick="clearLog()">로그 비우기</button></div>
+  </section>
+</main>
+<div id="toast" role="alert"></div>
+
+<script>
+const CATS=['회의비/카페','재료비/인쇄비','식비','기타'];
+const KEY='teamco.v1';
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+
+function def(){return{proj:{name:'캡스톤 팀 프로젝트',total:500000,members:5},budgets:[100000,150000,150000,100000],expenses:[],logs:[],seq:1}}
+function load(){try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.budgets)&&o.budgets.length===4&&o.proj)return o}catch(e){}return def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let S=load();
+
+const actual=i=>S.expenses.filter(e=>e.cat===i).reduce((a,e)=>a+e.amount,0);
+const remain=i=>S.budgets[i]-actual(i);
+const totalAct=()=>S.expenses.reduce((a,e)=>a+e.amount,0);
+/* AVC: 가용 예산 = 배정 예산 - 기집행액 */
+function avc(cat,amt){const r=remain(cat);return amt>r?{ok:false,over:amt-r,r}:{ok:true,r}}
+function addExpense(o,src){S.expenses.push({id:S.seq++,date:o.date,merchant:o.merchant,amount:o.amount,cat:o.cat,src});}
+
+let tt;
+function toast(m,t){const e=$('toast');e.textContent=m;e.className=t||'ok';e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',4200)}
+function showMsg(id,m,t){const e=$(id);e.textContent=m;e.className='msg show '+t}
+
+/* ---------- CO: 예산 편성 ---------- */
+function fillSettings(){
+  $('pName').value=S.proj.name;$('pTotal').value=S.proj.total;$('pMem').value=S.proj.members;
+  S.budgets.forEach((v,i)=>$('b'+i).value=v);
+}
+function saveSettings(){
+  const total=Number($('pTotal').value),mem=Number($('pMem').value),name=$('pName').value.trim()||'Team-CO 프로젝트';
+  const b=CATS.map((_,i)=>Number($('b'+i).value));
+  let err='';
+  if(!Number.isInteger(total)||total<0)err='총예산은 0 이상의 정수여야 합니다.';
+  else if(!Number.isInteger(mem)||mem<1)err='팀원 수는 1명 이상의 정수여야 합니다.';
+  else if(b.some(v=>!Number.isInteger(v)||v<0))err='항목별 예산은 0 이상의 정수여야 합니다.';
+  else{
+    const sum=b.reduce((a,v)=>a+v,0);
+    if(sum>total)err=`항목 예산 합계(${fmt(sum)})가 총예산(${fmt(total)})을 ${fmt(sum-total)} 초과합니다.`;
+    else{const i=b.findIndex((v,k)=>v<actual(k));if(i>=0)err=`'${CATS[i]}' 예산이 이미 집행된 금액(${fmt(actual(i))})보다 작습니다.`}
+  }
+  if(err){showMsg('setMsg',err,'err');toast(err,'err');return}
+  S.proj={name,total,members:mem};S.budgets=b;save();render();
+  showMsg('setMsg','예산이 저장되었습니다.','ok');toast('예산이 저장되었습니다.','ok');
+}
+function resetAll(){
+  if(!confirm('예산, 지출 내역, 인터페이스 로그를 모두 초기화할까요?'))return;
+  S=def();save();fillSettings();render();
+  ['setMsg','eMsg','ifMsg'].forEach(i=>$(i).className='msg');toast('초기화되었습니다.','ok');
+}
+
+/* ---------- CO: 수기 지출 + AVC ---------- */
+function updateHint(){
+  const i=Number($('eCat').value);
+  $('eHint').innerHTML=`[${CATS[i]}] 배정 ${fmt(S.budgets[i])} · 집행 ${fmt(actual(i))} · <b>가용 ${fmt(remain(i))}</b>`;
+}
+function addManual(){
+  const date=$('eDate').value,mer=$('eMer').value.trim(),amt=Number($('eAmt').value),cat=Number($('eCat').value);
+  let err='';
+  if(!date)err='사용일을 입력하세요.';
+  else if(!mer)err='가맹점(사용처)을 입력하세요.';
+  else if(!Number.isInteger(amt)||amt<=0)err='금액은 1원 이상의 정수로 입력하세요.';
+  if(err){showMsg('eMsg',err,'warn');return}
+  const c=avc(cat,amt);
+  if(!c.ok){
+    const t=`가용 예산 초과로 지출이 거절되었습니다 (초과 금액: ${fmt(c.over)})`;
+    showMsg('eMsg',`⛔ ${t} — [${CATS[cat]}] 가용 예산 ${fmt(c.r)}, 요청 금액 ${fmt(amt)}`,'err');toast(t,'err');return;
+  }
+  addExpense({date,merchant:mer,amount:amt,cat},'수기');save();render();
+  $('eMer').value='';$('eAmt').value='';
+  showMsg('eMsg',`승인되었습니다. [${CATS[cat]}] 잔여 예산 ${fmt(remain(cat))}`,'ok');toast('지출이 등록되었습니다.','ok');
+}
+function delExp(id){S.expenses=S.expenses.filter(e=>e.id!==id);save();render()}
+
+/* ---------- PI: 외부 데이터 매핑 ---------- */
+const AL={
+  date:['date','날짜','일자','거래일','거래일자','승인일','승인일자','trandate','transactiondate','paydate','approvaldate'],
+  merchant:['merchant','merchantname','store','storename','shop','가맹점','가맹점명','상호','거래처','적요'],
+  amount:['amount','amt','tranamt','price','금액','결제금액','승인금액','출금액','사용금액'],
+  category:['category','cat','type','카테고리','분류','항목','업종']
+};
+const norm=k=>String(k).toLowerCase().replace(/[\s_\-]/g,'');
+const blank=v=>v===undefined||v===null||String(v).trim()==='';
+function pick(r,f){for(const k of Object.keys(r))if(AL[f].includes(norm(k)))return r[k]}
+function normDate(s){
+  const m=s.match(/^(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})$/);if(!m)return null;
+  const y=+m[1],mo=+m[2],d=+m[3],dt=new Date(y,mo-1,d);
+  if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return null;
+  return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+function mapCat(s){
+  s=s.toLowerCase().replace(/\s/g,'');
+  const x=CATS.findIndex(c=>c.toLowerCase().replace(/\s/g,'')===s);if(x>=0)return x;
+  return [/회의|카페|커피|cafe|coffee|스터디/,/재료|인쇄|문구|출력|복사|print|material/,/식비|식사|음식|밥|도시락|회식|food|meal|dining|restaurant/,/기타|etc|other|교통|택시/].findIndex(r=>r.test(s));
+}
+/* 외부 레코드 → 내부 표준 규격 변환 + 필수값·형식 검증 */
+function mapRec(r){
+  const errs=[],o={};
+  const d=pick(r,'date'),m=pick(r,'merchant'),a=pick(r,'amount'),c=pick(r,'category');
+  const miss=[];
+  if(blank(d))miss.push('날짜');if(blank(m))miss.push('가맹점');if(blank(a))miss.push('금액');if(blank(c))miss.push('카테고리');
+  if(miss.length)errs.push('필수 값 누락: '+miss.join(', '));
+  if(!blank(d)){const nd=normDate(String(d).trim());nd?o.date=nd:errs.push(`날짜 형식 오류 (${d})`)}
+  if(!blank(a)){
+    const s=String(a).replace(/[,\s원₩]/g,'');
+    if(!/^-?\d+(\.\d+)?$/.test(s))errs.push(`금액 오류: 숫자가 아님 (${a})`);
+    else{const n=Number(s);
+      if(n<0)errs.push(`금액 오류: 음수 (${n.toLocaleString('ko-KR')}원)`);
+      else if(n===0||!Number.isInteger(n))errs.push(`금액 오류: 1원 이상의 정수여야 함 (${a})`);
+      else o.amount=n}
+  }
+  if(!blank(c)){const i=mapCat(String(c));i<0?errs.push(`카테고리 매핑 불가 (${c})`):o.cat=i}
+  if(!blank(m))o.merchant=String(m).trim();
+  return{errs,o};
+}
+function csvRows(t,d){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;
+    else if(c===d){row.push(f);f=''}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}
+    else f+=c}
+  row.push(f);rows.push(row);
+  return rows.filter(r=>r.some(x=>x.trim()));
+}
+function parseInput(t){
+  if(/^[\[{]/.test(t)){
+    let j=JSON.parse(t);
+    if(!Array.isArray(j))j=Object.values(j).find(Array.isArray)||[j];
+    return j.map(x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{_value:x});
+  }
+  const d=t.split('\n')[0].includes(',')?',':(t.includes('\t')?'\t':',');
+  const rows=csvRows(t,d);
+  if(rows.length<2)throw new Error('헤더 아래에 데이터 행이 없습니다');
+  const h=rows[0].map(x=>x.trim());
+  return rows.slice(1).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]??'').trim()])));
+}
+function log(raw,status,reason){
+  S.logs.unshift({time:new Date().toLocaleString('ko-KR',{hour12:false}),raw:typeof raw==='string'?raw:JSON.stringify(raw),status,reason});
+  if(S.logs.length>200)S.logs.length=200;
+}
+function runIF(){
+  const t=$('ifIn').value.trim();
+  if(!t){showMsg('ifMsg','연동할 외부 데이터를 붙여넣거나 샘플을 채워 주세요.','warn');return}
+  let recs;
+  try{recs=parseInput(t)}catch(e){
+    log(t.slice(0,300),'ERROR','원본 데이터 파싱 실패: '+e.message);save();render();
+    showMsg('ifMsg','데이터를 해석할 수 없습니다: '+e.message+' (JSON 문법 또는 CSV 헤더를 확인하세요)','err');return;
+  }
+  if(!recs.length){showMsg('ifMsg','처리할 레코드가 없습니다.','warn');return}
+  let ok=0,er=0;
+  recs.forEach(r=>{
+    const {errs,o}=mapRec(r);
+    if(!errs.length&&S.expenses.some(e=>e.src==='I/F'&&e.date===o.date&&e.merchant===o.merchant&&e.amount===o.amount))errs.push('중복 거래 (동일 일자·가맹점·금액이 이미 연동됨)');
+    if(!errs.length){const c=avc(o.cat,o.amount);if(!c.ok)errs.push(`가용 예산 초과 [${CATS[o.cat]}] (초과 금액: ${fmt(c.over)}, 가용 ${fmt(c.r)})`)}
+    if(errs.length){er++;log(r,'ERROR',errs.join(' / '))}
+    else{addExpense(o,'I/F');ok++;log(r,'SUCCESS',`표준 규격 변환 완료 → ${o.date} · ${o.merchant} · ${fmt(o.amount)} · ${CATS[o.cat]} (잔여 ${fmt(remain(o.cat))})`)}
+  });
+  save();render();
+  const msg=`연동 완료: 총 ${recs.length}건 중 성공 ${ok}건, 오류 ${er}건`;
+  showMsg('ifMsg',msg+(er?' — 하단 로그에서 실패 사유를 확인하세요.':''),er?(ok?'warn':'err'):'ok');toast(msg,er?'warn':'ok');
+}
+function fillSample(k){
+  $('ifIn').value=k==='ok'?JSON.stringify([
+    {tran_date:'2026-11-02',merchant_name:'스타벅스 서울캠퍼스점',tran_amt:18500,cat:'카페',source:'모임통장'},
+    {tran_date:'2026-11-03',merchant_name:'알파문구',tran_amt:32000,cat:'인쇄',source:'모임통장'},
+    {tran_date:'2026-11-05',merchant_name:'한솥도시락',tran_amt:54000,cat:'식비',source:'모임통장'},
+    {tran_date:'2026-11-07',merchant_name:'이디야커피 정문점',tran_amt:23000,cat:'회의',source:'카드'},
+    {tran_date:'2026-11-09',merchant_name:'코디 프린트',tran_amt:41000,cat:'재료비',source:'카드'},
+    {tran_date:'2026-11-10',merchant_name:'카카오택시',tran_amt:12000,cat:'기타',source:'카드'}
+  ],null,2):
+`거래일,가맹점,금액,분류
+2026-11-11,스타벅스 서울캠퍼스점,15000,카페
+2026-11-12,,8000,식비
+2026-11-13,GS25 외대점,-5000,기타
+2026-11-14,코스트코,12a00,식비
+2026-11-15,회식 고깃집,900000,식비
+2026-11-16,교보문고,20000,도서
+2026-13-45,알파문구,5000,인쇄
+2026-11-17,"스타벅스, 서울대점","7,500",커피`;
+  showMsg('ifMsg',k==='ok'?'정상 데이터(JSON 6건)를 채웠습니다. [연동 실행]을 누르세요.':'오류 포함 데이터(CSV 8건: 정상 2건, 오류 6건)를 채웠습니다. [연동 실행]을 누르세요.','ok');
+}
+function clearLog(){S.logs=[];save();render()}
+
+/* ---------- 렌더링 ---------- */
+const rateCls=p=>p>=100?'err':p>=80?'warn':'ok';
+function render(){
+  const bs=S.budgets.reduce((a,v)=>a+v,0),ta=totalAct(),n=S.proj.members;
+  $('kpis').innerHTML=
+   `<div class="kpi"><span>${esc(S.proj.name)} · 총예산</span><b>${fmt(S.proj.total)}</b></div>
+    <div class="kpi k2"><span>총 지출액</span><b>${fmt(ta)}</b></div>
+    <div class="kpi k3"><span>항목 예산 대비 잔여</span><b>${fmt(bs-ta)}</b></div>
+    <div class="kpi k4"><span>1인당 부담금 (${n}명)</span><b>${fmt(Math.ceil(ta/n))}</b></div>`;
+  $('allocHint').textContent=`항목 예산 합계 ${fmt(bs)} · 미배정 예산 ${fmt(S.proj.total-bs)}`;
+  const scale=Math.max(1,...S.budgets,...CATS.map((_,i)=>actual(i)));
+  $('planBody').innerHTML=CATS.map((c,i)=>{
+    const a=actual(i),p=S.budgets[i]?a/S.budgets[i]*100:(a?100:0);
+    return `<tr><td>${c}</td><td class="n">${fmt(S.budgets[i])}</td><td class="n">${fmt(a)}</td><td class="n">${fmt(remain(i))}</td><td class="n"><span class="pill ${rateCls(p)}">${p.toFixed(1)}%</span></td></tr>`}).join('');
+  const tp=bs?ta/bs*100:0;
+  $('planFoot').innerHTML=`<tr><td>합계</td><td class="n">${fmt(bs)}</td><td class="n">${fmt(ta)}</td><td class="n">${fmt(bs-ta)}</td><td class="n">${tp.toFixed(1)}%</td></tr>`;
+  $('chart').innerHTML=CATS.map((c,i)=>{
+    const a=actual(i),p=S.budgets[i]?a/S.budgets[i]*100:0;
+    return `<div class="row"><div class="lbl"><b>${c}</b><span>${fmt(a)} / ${fmt(S.budgets[i])} (${p.toFixed(1)}%)</span></div>
+      <div class="bar plan" style="width:${S.budgets[i]/scale*100}%"></div>
+      <div class="bar act ${rateCls(p)==='ok'?'':rateCls(p)}" style="width:${a/scale*100}%"></div></div>`}).join('');
+  const per=Math.ceil(ta/n);
+  $('settle').innerHTML=`<div class="hint" style="margin:0">총 지출액 ${fmt(ta)} ÷ 팀원 ${n}명</div>
+    <div class="big">${fmt(per)}</div><div class="hint">1인당 부담금 (올림 적용 시 합계 ${fmt(per*n)})</div>`;
+  const ex=[...S.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $('expBody').innerHTML=ex.length?ex.map(e=>`<tr><td>${e.date}</td><td>${esc(e.merchant)}</td><td>${CATS[e.cat]}</td><td class="n">${fmt(e.amount)}</td><td><span class="pill src">${e.src}</span></td><td><button class="danger sm" onclick="delExp(${e.id})" aria-label="${esc(e.merchant)} 지출 삭제">삭제</button></td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">등록된 지출이 없습니다. 지출을 등록하거나 외부 데이터를 연동해 보세요.</td></tr>';
+  $('logBody').innerHTML=S.logs.length?S.logs.map(l=>`<tr><td class="n" style="white-space:normal">${esc(l.time)}</td><td class="raw">${esc(l.raw)}</td><td><span class="pill ${l.status==='SUCCESS'?'ok':'err'}">${l.status}</span></td><td>${esc(l.reason)}</td></tr>`).join('')
+    :'<tr><td colspan="4" class="empty">아직 연동 이력이 없습니다. 샘플을 채우고 [연동 실행]을 눌러 보세요.</td></tr>';
+  updateHint();
+}
+
+$('eCat').innerHTML=CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('');
+$('eDate').value=today();
+fillSettings();render();
+</script>
+</body>
+</html>
