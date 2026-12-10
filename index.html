@@ -91,12 +91,12 @@ code,.raw{font:12px/1.45 ui-monospace,Consolas,monospace;word-break:break-all}
       <p class="sub">총예산 안에서 항목별 예산을 배정합니다. 이미 집행한 금액보다 낮게 줄일 수는 없습니다.</p>
       <div class="f">
         <div class="w"><label for="pName">프로젝트명</label><input id="pName"></div>
-        <div><label for="pTotal">총예산(원)</label><input id="pTotal" type="number" min="0" step="1000"></div>
+        <div><label for="pTotal">총예산(원)</label><input id="pTotal" type="text" inputmode="numeric" autocomplete="off" oninput="fmtInput(this)"></div>
         <div><label for="pMem">팀원 수(명)</label><input id="pMem" type="number" min="1" step="1"></div>
-        <div><label for="b0">회의비/카페(원)</label><input id="b0" type="number" min="0" step="1000"></div>
-        <div><label for="b1">재료비/인쇄비(원)</label><input id="b1" type="number" min="0" step="1000"></div>
-        <div><label for="b2">식비(원)</label><input id="b2" type="number" min="0" step="1000"></div>
-        <div><label for="b3">기타(원)</label><input id="b3" type="number" min="0" step="1000"></div>
+        <div><label for="b0">회의비/카페(원)</label><input id="b0" type="text" inputmode="numeric" autocomplete="off" oninput="fmtInput(this)"></div>
+        <div><label for="b1">재료비/인쇄비(원)</label><input id="b1" type="text" inputmode="numeric" autocomplete="off" oninput="fmtInput(this)"></div>
+        <div><label for="b2">식비(원)</label><input id="b2" type="text" inputmode="numeric" autocomplete="off" oninput="fmtInput(this)"></div>
+        <div><label for="b3">기타(원)</label><input id="b3" type="text" inputmode="numeric" autocomplete="off" oninput="fmtInput(this)"></div>
       </div>
       <div class="btns"><button onclick="saveSettings()">예산 저장</button><button class="danger" onclick="resetAll()">전체 초기화</button></div>
       <div class="msg" id="setMsg" role="alert"></div>
@@ -110,7 +110,7 @@ code,.raw{font:12px/1.45 ui-monospace,Consolas,monospace;word-break:break-all}
         <div><label for="eDate">사용일</label><input id="eDate" type="date"></div>
         <div><label for="eCat">항목</label><select id="eCat" onchange="updateHint()"></select></div>
         <div class="w"><label for="eMer">가맹점(사용처)</label><input id="eMer" placeholder="예: 스타벅스 서울캠퍼스점"></div>
-        <div class="w"><label for="eAmt">금액(원)</label><input id="eAmt" type="number" min="1" step="100" placeholder="예: 18500"></div>
+        <div class="w"><label for="eAmt">금액(원)</label><input id="eAmt" type="text" inputmode="numeric" autocomplete="off" oninput="fmtInput(this)" placeholder="예: 18,500"></div>
       </div>
       <p class="hint" id="eHint"></p>
       <div class="btns"><button onclick="addManual()">지출 등록</button></div>
@@ -176,6 +176,19 @@ const KEY='teamco.v1';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('ko-KR')+'원';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getNum=id=>Number($(id).value.replace(/,/g,''));
+const fmtN=n=>Number(n).toLocaleString('ko-KR');
+/* 금액 입력란: 입력 중 천 단위 쉼표를 자동 표시 (커서 위치 유지) */
+function fmtInput(el){
+  const raw=el.value,caret=el.selectionStart??raw.length,neg=raw.trim().startsWith('-');
+  const before=raw.slice(0,caret).replace(/\D/g,'').length;
+  const d=raw.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+  const out=(neg?'-':'')+d.replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  el.value=out;
+  let pos=neg?1:0,c=0;
+  if(before>0)for(pos=0;pos<out.length;pos++){if(/\d/.test(out[pos])&&++c===before){pos++;break}}
+  try{el.setSelectionRange(pos,pos)}catch(e){}
+}
 const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
 
 function def(){return{proj:{name:'캡스톤 팀 프로젝트',total:500000,members:5},budgets:[100000,150000,150000,100000],expenses:[],logs:[],seq:1}}
@@ -196,12 +209,12 @@ function showMsg(id,m,t){const e=$(id);e.textContent=m;e.className='msg show '+t
 
 /* ---------- CO: 예산 편성 ---------- */
 function fillSettings(){
-  $('pName').value=S.proj.name;$('pTotal').value=S.proj.total;$('pMem').value=S.proj.members;
-  S.budgets.forEach((v,i)=>$('b'+i).value=v);
+  $('pName').value=S.proj.name;$('pTotal').value=fmtN(S.proj.total);$('pMem').value=S.proj.members;
+  S.budgets.forEach((v,i)=>$('b'+i).value=fmtN(v));
 }
 function saveSettings(){
-  const total=Number($('pTotal').value),mem=Number($('pMem').value),name=$('pName').value.trim()||'Team-CO 프로젝트';
-  const b=CATS.map((_,i)=>Number($('b'+i).value));
+  const total=getNum('pTotal'),mem=Number($('pMem').value),name=$('pName').value.trim()||'Team-CO 프로젝트';
+  const b=CATS.map((_,i)=>getNum('b'+i));
   let err='';
   if(!Number.isInteger(total)||total<0)err='총예산은 0 이상의 정수여야 합니다.';
   else if(!Number.isInteger(mem)||mem<1)err='팀원 수는 1명 이상의 정수여야 합니다.';
@@ -227,7 +240,7 @@ function updateHint(){
   $('eHint').innerHTML=`[${CATS[i]}] 배정 ${fmt(S.budgets[i])} · 집행 ${fmt(actual(i))} · <b>가용 ${fmt(remain(i))}</b>`;
 }
 function addManual(){
-  const date=$('eDate').value,mer=$('eMer').value.trim(),amt=Number($('eAmt').value),cat=Number($('eCat').value);
+  const date=$('eDate').value,mer=$('eMer').value.trim(),amt=getNum('eAmt'),cat=Number($('eCat').value);
   let err='';
   if(!date)err='사용일을 입력하세요.';
   else if(!mer)err='가맹점(사용처)을 입력하세요.';
